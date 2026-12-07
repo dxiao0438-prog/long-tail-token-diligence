@@ -57,8 +57,10 @@ Built 2026-12-07, during the hackathon build window (1–15 Dec 2026). New proje
 
 ## Live demo
 
-`demo/index.html` — static demo page: live keyless price widget (Bitcoin/Solana) + the two pre-generated memos (USDC, BONK). Open it in a browser, or serve the repo root (`python3 -m http.server`) and visit `/demo/`. After the repo is pushed to GitHub, the demo will be hosted (GitHub Pages / Cloudflare) and linked here.
+**https://dxiao0438-prog.github.io/long-tail-token-diligence/demo/** — live on GitHub Pages (free). Static demo page: live keyless price widget (Bitcoin/Solana) + the two pre-generated memos (USDC, BONK). You can also open `demo/index.html` locally, or serve the repo root (`python3 -m http.server`) and visit `/demo/`.
 
 ## Screenshots
 
-_TODO: add 2–4 screenshots/GIFs of a memo run and the pool table before submission (2026-12-15)._
+![Live demo page with keyless price widget and the USDC memo](screenshots/demo-page.png)
+
+![USDC memo verdict and the BONK memo](screenshots/bonk-memo.png)
