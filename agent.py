@@ -61,9 +61,21 @@ def fmt_usd(x):
     if x is None:
         return "not returned"
     try:
-        return "$%s" % format(float(x), ",.2f")
+        v = float(x)
     except Exception:
         return str(x)
+    if v == 0:
+        return "$0.00"
+    if abs(v) < 0.01:
+        # Memecoin-scale prices: $0.00 would erase the figure, so keep
+        # 4 significant digits in plain decimals (BONK -> $0.000001888).
+        import math
+        decimals = max(2, -math.floor(math.log10(abs(v))) + 3)
+        s = format(v, ".%df" % decimals).rstrip("0")
+        if s.endswith("."):
+            s += "00"
+        return "$%s" % s
+    return "$%s" % format(v, ",.2f")
 
 
 def fmt_pct(x):
@@ -170,6 +182,14 @@ def main():
             pools = pool_data.get("data") or []
         pool_count = len(pools)
         lines.append("- Pools returned: %d" % pool_count)
+        # Largest-pool liquidity is computed over every returned pool,
+        # not just the three shown below — the verdict depends on it.
+        for p in pools:
+            try:
+                liq_all = float((p.get("attributes") or {}).get("reserve_in_usd") or 0)
+            except Exception:
+                liq_all = 0
+            liquidity = max(liquidity or 0, liq_all)
         for p in pools[:3]:
             a = p.get("attributes") or {}
             liq = (a.get("reserve_in_usd") or 0)
@@ -177,12 +197,15 @@ def main():
                 liq = float(liq)
             except Exception:
                 liq = 0
-            liquidity = max(liquidity or 0, liq)
+            # The pools endpoint carries the DEX in relationships, not
+            # attributes: relationships.dex.data.id, e.g. "orca".
+            dex_id = (((p.get("relationships") or {}).get("dex") or {})
+                      .get("data") or {}).get("id")
             lines.append("  - %s — liquidity %s, 24h volume %s, DEX %s" % (
                 a.get("name") or "unnamed pool",
                 fmt_usd(liq),
                 fmt_usd(a.get("volume_usd", {}).get("h24") if isinstance(a.get("volume_usd"), dict) else None),
-                (a.get("dex") or {}).get("name") if isinstance(a.get("dex"), dict) else "not returned"))
+                dex_id.replace("-", " ").title() if dex_id else "not returned"))
         if pool_count == 0:
             lines.append("- No pools returned: %s" % json.dumps(pool_data)[:300])
         lines.append("- Largest pool liquidity: %s" % fmt_usd(liquidity if pool_count else None))
